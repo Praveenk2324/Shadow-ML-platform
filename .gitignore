@@ -8,3 +8,5 @@ mlartifacts/
 data/raw/*
 data/processed/*.parquet
 !data/processed/schema_summary.json
+.vscode
+Notebooks
