@@ -1,0 +1,12 @@
+data:
+  dataset_name: "reczoo/Criteo_x1"
+  n_samples: 750000
+  train_rows: 500000
+  val_rows: 100000
+  # Remaining 150,000 rows become live_stream.parquet for Phase 4 replay
+  hash_buckets: 2048
+
+drift:
+  psi_threshold: 0.20
+  ks_p_value_threshold: 0.01
+  disagreement_delta: 0.15

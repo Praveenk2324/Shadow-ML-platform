@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+mlruns/
+mlartifacts/
+data/raw/*
+data/processed/*.parquet
+!data/processed/schema_summary.json
