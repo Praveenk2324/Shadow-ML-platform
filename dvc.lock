@@ -1,0 +1,38 @@
+schema: '2.0'
+stages:
+  prepare_data:
+    cmd: python src/data/prepare_data.py
+    deps:
+    - path: src/data/prepare_data.py
+      hash: md5
+      md5: 96e2811454f6d7cfd8e917c61bd82a75
+      size: 3817
+    params:
+      configs/params.yaml:
+        data:
+          dataset_name: reczoo/Criteo_x1
+          n_samples: 750000
+          train_rows: 500000
+          val_rows: 100000
+          hash_buckets: 2048
+    outs:
+    - path: data/processed/baseline_train.parquet
+      hash: md5
+      md5: 190bac3311836acbfbee99163825e275
+      size: 23046884
+    - path: data/processed/baseline_val.parquet
+      hash: md5
+      md5: bd22fc2ada965e76e0d3713a125139c6
+      size: 4899174
+    - path: data/processed/live_stream.parquet
+      hash: md5
+      md5: 0ead46d4e02d5a3afaedee17b7c3109c
+      size: 7238995
+    - path: data/processed/schema_summary.json
+      hash: md5
+      md5: 5a195a1d761367ba0bb51e85c9b710ef
+      size: 1565
+    - path: data/raw/criteo_chronological.parquet
+      hash: md5
+      md5: 6f83bf1974181797b47fedef4f0bf9a2
+      size: 34400661

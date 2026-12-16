@@ -31,7 +31,7 @@ def stream_criteo_subset(dataset_name: str, n_samples: int) -> pd.DataFrame:
     if TARGET_COLUMN not in df.columns and "click" in df.columns:
         df = df.rename(columns={"click": TARGET_COLUMN})
 
-    df = df.rename[[TARGET_COLUMN]] + ALL_FEATURES].copy()
+    df = df[[TARGET_COLUMN] + ALL_FEATURES].copy()
     df[TARGET_COLUMN] = df[TARGET_COLUMN].astype(np.int64)
 
     for col in NUM_FEATURES:

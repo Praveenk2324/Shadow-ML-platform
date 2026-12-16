@@ -1,0 +1,5 @@
+[core]
+    remote = s3remote
+['remote "s3remote"']
+    url = s3://shadow-ml-platform-praveen-2026/dvc-store
+    region = ap-south-2

@@ -1,0 +1,16 @@
+stages:
+  prepare_data:
+    cmd: python src/data/prepare_data.py
+    deps:
+      - src/data/prepare_data.py
+    params:
+      - configs/params.yaml:
+          - data
+    outs:
+      - data/raw/criteo_chronological.parquet
+      - data/processed/baseline_train.parquet
+      - data/processed/baseline_val.parquet
+      - data/processed/live_stream.parquet
+    metrics:
+      - data/processed/schema_summary.json:
+          cache: false
