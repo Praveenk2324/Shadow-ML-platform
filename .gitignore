@@ -10,3 +10,5 @@ data/processed/*.parquet
 !data/processed/schema_summary.json
 .vscode
 Notebooks
+mlflow.db
+artifacts/
