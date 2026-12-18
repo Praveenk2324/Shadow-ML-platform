@@ -71,7 +71,7 @@ def main() -> None:
         mlflow.log_params(
             {
                 "model_family": "xgboost",
-                "hash_buckets": data_cfg["hash_buckets"]
+                "hash_buckets": data_cfg["hash_buckets"],
                 **xgb_cfg,
             }
         )
