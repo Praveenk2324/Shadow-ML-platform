@@ -64,7 +64,11 @@ class ModelRegistryManager:
             )
             challenger_model.eval()
             challenger_version = str(chall_mv.version)
-            new_bundle = LoadedBundle(
+        except Exception:
+            challenger_model = None
+            challenger_version = None
+        
+        new_bundle = LoadedBundle(
             preprocessor=preprocessor,
             champion_model=champion_model,
             champion_version=str(champ_mv.version),
