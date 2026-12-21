@@ -40,3 +40,37 @@ class ModelRegistryManager:
             return self._bundle
 
     
+    def load_models(self) -> LoadedBundle:
+        mlflow.set_tracking_uri(self.tracking_uri)
+        client = MlflowClient(tracking_uri=self.tracking_uri)
+
+        champ_mv = client.get_model_version_by_alias(self.model_name, "champion")
+        champion_model = mlflow.xgboost.load_model(f"models:/{self.model_name}@champion")
+
+        prep_path = mlflow.artifacts.download_artifacts(
+            run_id=champ_mv.run_id,
+            artifact_path="preprocessor/preprocessor.joblib",
+        )
+        preprocessor = CriteoPreprocessor.load(prep_path)
+
+        challenger_model = None
+        challenger_version = None
+
+        try: 
+            chall_mv = client.get_model_version_by_alias(self.model, "challenger")
+            challenger_model = mlflow.pytorch.load_model(
+                f"models:/{self.model_name}@challenger",
+                map_location="cpu"
+            )
+            challenger_model.eval()
+            challenger_version = str(chall_mv.version)
+            new_bundle = LoadedBundle(
+            preprocessor=preprocessor,
+            champion_model=champion_model,
+            champion_version=str(champ_mv.version),
+            challenger_model=challenger_model,
+            challenger_version=challenger_version,
+        )
+        with self._lock:
+            self._bundle = new_bundle
+        return new_bundle
