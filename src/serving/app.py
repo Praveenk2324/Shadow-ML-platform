@@ -90,4 +90,38 @@ def predict(
     payload: PredictionRequest,
     background_tasks: BackgroundTasks,
 ) -> PredictionResponse:
-    
+    bundle = registry.bundle 
+    features = payload.model.dump()
+    request_id = str(uuid.uuid4())
+
+    start = time.perf_counter()
+    df = pd.DataFrame([features])
+    x_xgb = bundle.preprocessor.transform_for_xgb(df)
+    champion_prob = float(bundle.champion_model.predict_proba(x_xgb)[0, 1])
+    champion_latency_ms = (time.perf_counter() - start) * 1000.0
+
+    background_tasks.add_task(
+        run_challenger_and_log,
+        request_id,
+        features,
+        bundle,
+        champion_prob,
+        champion_latency_ms,
+    )
+
+    return PredictionResponse(
+        request_id=request_id,
+        click_probability=round(champion_prob, 6),
+        predicted_click=int(champion_prob >= 0.5),
+        model_version=bundle.champion_version,
+        latency_ms=round(champion_latency_ms, 3),
+    )
+
+@app.post("/reload-models")
+def reload_models() -> dict[str, Any]:
+    bundle = registry.load_models()
+    return {
+        "status": "reloaded",
+        "champion_version": bundle.champion_version,
+        "challenger_version": bundle.challenger_version,
+    }
