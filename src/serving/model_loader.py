@@ -57,7 +57,7 @@ class ModelRegistryManager:
         challenger_version = None
 
         try: 
-            chall_mv = client.get_model_version_by_alias(self.model, "challenger")
+            chall_mv = client.get_model_version_by_alias(self.model_name, "challenger")
             challenger_model = mlflow.pytorch.load_model(
                 f"models:/{self.model_name}@challenger",
                 map_location="cpu"

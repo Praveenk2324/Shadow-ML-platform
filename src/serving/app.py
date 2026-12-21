@@ -33,7 +33,7 @@ def _score_challenger(bundle: LoadedBundle, df: pd.DataFrame) -> tuple[float, fl
             torch.from_numpy(x_num),
             torch.from_numpy(x_cat)
         )
-        prob = float(torch.sigmoid(logits).items())
+        prob = float(torch.sigmoid(logits).item())
     latency_ms = (time.perf_counter() - start) * 1000.0
     return prob, latency_ms
 
@@ -82,7 +82,7 @@ def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "champion_version": bundle.champion_version,
-        "challenger_version": bundle.champion_version,
+        "challenger_version": bundle.challenger_version,
     }
 
 @app.post("/predict", response_model=PredictionResponse)
@@ -91,7 +91,7 @@ def predict(
     background_tasks: BackgroundTasks,
 ) -> PredictionResponse:
     bundle = registry.bundle 
-    features = payload.model.dump()
+    features = payload.model_dump()
     request_id = str(uuid.uuid4())
 
     start = time.perf_counter()

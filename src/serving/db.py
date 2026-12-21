@@ -47,7 +47,7 @@ def init_db() -> None:
         conn.execute(text(CREATE_PREDICTION_LOGS_SQL))
         conn.execute(text(CREATE_DRIFT_REPORTS_SQL))
 
-def insert_predictions_log(
+def insert_prediction_log(
         request_id: str,
     features: dict[str, Any],
     champion_version: str,

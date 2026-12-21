@@ -51,12 +51,14 @@ class CriteoPreprocessor:
     def transform_for_xgb(self, df: pd.DataFrame) -> np.ndarray:
         x_num = self._clean_numeric(df)
         cat_cols = [
-            df[col]
-            .fillna("MISSING")
-            .astype(str)
-            .map(self.freq_maps_[col])
-            .fillna(0.0)
-            .to_numpy(dtype=np.float32)
+            np.fromiter(
+                (
+                    self.freq_maps_[col].get(v, 0.0)
+                    for v in df[col].fillna("MISSING").astype(str).tolist()
+                ),
+                dtype=np.float32,
+                count=len(df),
+            )
             for col in CAT_FEATURES
         ]
         return np.hstack([x_num, np.column_stack(cat_cols)])
