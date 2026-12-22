@@ -99,3 +99,85 @@ def insert_prediction_log(
                 "challenger_status": challenger_status,
             },
         )
+
+def update_actual_labels(records: list[dict[str, Any]]) -> int:
+    if not records:
+        return 0
+    sql = text(
+        """
+        UPDATE prediction_logs
+        SET actual_label = :actual_label
+        WHERE request_id = :request_id
+        """
+    )
+    with engine.begin() as conn:
+        result = conn.execute(sql, records)
+    return int(result.rowcount)
+
+
+def fetch_recent_predictions(limit: int = 500) -> list[dict[str, Any]]:
+    sql = text(
+        """
+        SELECT
+            request_id,
+            created_at,
+            features,
+            champion_version,
+            champion_prob,
+            champion_latency_ms,
+            challenger_version,
+            challenger_prob,
+            challenger_latency_ms,
+            challenger_status,
+            actual_label
+        FROM prediction_logs
+        ORDER BY created_at DESC
+        LIMIT :limit
+        """
+    )
+    with engine.connect() as conn:
+        rows = conn.execute(sql, {"limit": limit}).mappings().all()
+    return [dict(r) for r in rows]
+
+
+def insert_drift_report(
+    window_size: int,
+    max_psi: float,
+    drifted_features: int,
+    disagreement_rate: float,
+    drift_detected: bool,
+    report_payload: dict[str, Any],
+) -> int:
+    sql = text(
+        """
+        INSERT INTO drift_reports (
+            window_size,
+            max_psi,
+            drifted_features,
+            disagreement_rate,
+            drift_detected,
+            report_payload
+        ) VALUES (
+            :window_size,
+            :max_psi,
+            :drifted_features,
+            :disagreement_rate,
+            :drift_detected,
+            CAST(:report_payload AS jsonb)
+        )
+        RETURNING id
+        """
+    )
+    with engine.begin() as conn:
+        report_id = conn.execute(
+            sql,
+            {
+                "window_size": window_size,
+                "max_psi": max_psi,
+                "drifted_features": drifted_features,
+                "disagreement_rate": disagreement_rate,
+                "drift_detected": drift_detected,
+                "report_payload": json.dumps(report_payload),
+            },
+        ).scalar_one()
+    return int(report_id)

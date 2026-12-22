@@ -12,3 +12,5 @@ data/processed/*.parquet
 Notebooks
 mlflow.db
 artifacts/
+
+reports/
