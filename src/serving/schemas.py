@@ -2,6 +2,20 @@ from __future__ import annotations
 
 from pydantic import BaseModel
 
+from pydantic import Field
+
+
+class FeedbackItem(BaseModel):
+    request_id: str
+    actual_label: int = Field(ge=0, le=1)
+
+
+class FeedbackBatchRequest(BaseModel):
+    records: list[FeedbackItem]
+
+
+class FeedbackBatchResponse(BaseModel):
+    updated_rows: int
 
 class PredictionRequest(BaseModel):
     I1: float | None = 0.0

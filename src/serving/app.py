@@ -13,6 +13,8 @@ from fastapi import BackgroundTasks, FastAPI
 from src.serving.db import init_db, insert_prediction_log
 from src.serving.model_loader import LoadedBundle, ModelRegistryManager
 from src.serving.schemas import PredictionRequest, PredictionResponse
+from src.serving.db import update_actual_labels
+from src.serving.schemas import FeedbackBatchRequest, FeedbackBatchResponse
 
 CHALLENGER_TIMEOUT_SEC = 0.5
 registry = ModelRegistryManager()
@@ -125,3 +127,9 @@ def reload_models() -> dict[str, Any]:
         "champion_version": bundle.champion_version,
         "challenger_version": bundle.challenger_version,
     }
+
+@app.post("/feedback", response_model=FeedbackBatchResponse)
+def ingest_feedback(payload: FeedbackBatchRequest) -> FeedbackBatchResponse:
+    records = [item.model_dump() for item in payload.records]
+    updated = update_actual_labels(records)
+    return FeedbackBatchResponse(updated_rows=updated)
