@@ -65,7 +65,7 @@ def main() -> None:
             resp.raise_for_status()
             body = resp.json()
 
-            latencies.append(float(body["latencies_ms"]))
+            latencies.append(float(body["latency_ms"]))
             feedback_records.append(
                 {
                     "request_id": body["request_id"],

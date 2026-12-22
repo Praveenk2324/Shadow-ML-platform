@@ -181,3 +181,4 @@ def insert_drift_report(
             },
         ).scalar_one()
     return int(report_id)
+
