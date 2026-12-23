@@ -182,3 +182,42 @@ def insert_drift_report(
         ).scalar_one()
     return int(report_id)
 
+def fetch_latest_drift_report() -> dict[str, Any] | None:
+    sql = text(
+        """
+        SELECT
+            id,
+            created_at,
+            window_size,
+            max_psi,
+            drifted_features,
+            disagreement_rate,
+            drift_detected,
+            report_payload
+        FROM drift_reports
+        ORDER BY id DESC
+        LIMIT 1
+        """
+    )
+    with engine.connect() as conn:
+        row = conn.execute(sql).mappings().first()
+    return dict(row) if row is not None else None
+
+
+def fetch_labeled_predictions(limit: int = 50000) -> list[dict[str, Any]]:
+    sql = text(
+        """
+        SELECT
+            request_id,
+            created_at,
+            features,
+            actual_label
+        FROM prediction_logs
+        WHERE actual_label IS NOT NULL
+        ORDER BY created_at ASC
+        LIMIT :limit
+        """
+    )
+    with engine.connect() as conn:
+        rows = conn.execute(sql, {"limit": limit}).mappings().all()
+    return [dict(r) for r in rows]
