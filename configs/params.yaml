@@ -31,3 +31,16 @@ training:
     batch_size: 2048
     epochs: 5
     learning_rate: 0.001
+
+retraining:
+  s3_bucket: "shadow-ml-platform-praveen-2026"
+  aws_region: "ap-south-2"
+  sagemaker_role_arn: ""
+  sagemaker_instance_type: "ml.m5.xlarge"
+  baseline_window_rows: 250000
+  min_labeled_rows: 200
+  live_sample_weight: 25.0
+  min_logloss_improvement: 0.0005
+  max_baseline_regression: 0.015
+  max_p95_latency_ms: 25.0
+  fastapi_url: "http://127.0.0.1:8000"
