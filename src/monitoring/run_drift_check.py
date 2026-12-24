@@ -9,13 +9,14 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import yaml
-from evidently.presets import DataDriftPreset 
-from evidently import Report
+from evidently.metric_preset import DataDriftPreset
+from evidently.report import Report
 from scipy.stats import ks_2samp
 from sklearn.metrics import log_loss, roc_auc_score
 
 from src.serving.db import fetch_recent_predictions, insert_drift_report
 from src.training.preprocessor import CAT_FEATURES, NUM_FEATURES
+
 
 def compute_psi(ref: np.ndarray, cur: np.ndarray, n_bins: int = 10) -> float:
     ref_clean = ref[~np.isnan(ref)]
@@ -40,6 +41,7 @@ def compute_psi(ref: np.ndarray, cur: np.ndarray, n_bins: int = 10) -> float:
     cur_pct = np.clip(cur_counts / max(len(cur_clean), 1), eps, 1.0)
     return float(np.sum((cur_pct - ref_pct) * np.log(cur_pct / ref_pct)))
 
+
 def prepare_feature_frame(df: pd.DataFrame) -> pd.DataFrame:
     out = pd.DataFrame(index=df.index)
     for col in NUM_FEATURES:
@@ -47,6 +49,7 @@ def prepare_feature_frame(df: pd.DataFrame) -> pd.DataFrame:
     for col in CAT_FEATURES:
         out[col] = df[col].fillna("MISSING").astype(str)
     return out
+
 
 def compute_online_metrics(logs_df: pd.DataFrame) -> dict[str, Any]:
     labeled = logs_df.dropna(subset=["actual_label"]).copy()
@@ -74,6 +77,7 @@ def compute_online_metrics(logs_df: pd.DataFrame) -> dict[str, Any]:
         metrics["challenger_logloss"] = round(float(log_loss(y_c, chall_p)), 4)
 
     return metrics
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Evidently AI and PSI drift checks.")
@@ -147,7 +151,7 @@ def main() -> None:
 
     # 3. Shadow disagreement, latency, and live accuracy
     ok_shadow = logs_df[logs_df["challenger_status"] == "ok"].dropna(
-        subset=["challenger_prob"]
+        subset=["challenger_prob", "challenger_latency_ms"]
     )
     if len(ok_shadow) > 0:
         abs_diff = (ok_shadow["champion_prob"] - ok_shadow["challenger_prob"]).abs()
