@@ -5,8 +5,8 @@ from torch.utils.data import DataLoader, TensorDataset
 from src.training.model import CriteoEmbeddingNet
 from src.training.train_challenger import (
     benchmark_p95_latency_ms as benchmark_challenger_p95_latency_ms,
-    evaluate,
 )
+from src.training.train_challenger import evaluate
 from src.training.train_champion import (
     benchmark_p95_latency_ms as benchmark_champion_p95_latency_ms,
 )

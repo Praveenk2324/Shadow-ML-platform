@@ -10,11 +10,14 @@ import pandas as pd
 import torch
 from fastapi import BackgroundTasks, FastAPI
 
-from src.serving.db import init_db, insert_prediction_log
+from src.serving.db import init_db, insert_prediction_log, update_actual_labels
 from src.serving.model_loader import LoadedBundle, ModelRegistryManager
-from src.serving.schemas import PredictionRequest, PredictionResponse
-from src.serving.db import update_actual_labels
-from src.serving.schemas import FeedbackBatchRequest, FeedbackBatchResponse
+from src.serving.schemas import (
+    FeedbackBatchRequest,
+    FeedbackBatchResponse,
+    PredictionRequest,
+    PredictionResponse,
+)
 
 CHALLENGER_TIMEOUT_SEC = 0.5
 registry = ModelRegistryManager()

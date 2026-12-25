@@ -133,8 +133,8 @@ def main() -> None:
         json.dump(state, f)
 
     metrics = {
-        "train_rows": int(len(train_df)),
-        "val_rows": int(len(val_df)),
+        "train_rows": len(train_df),
+        "val_rows": len(val_df),
         "val_roc_auc": round(val_auc, 6),
         "val_log_loss": round(val_logloss, 6),
     }

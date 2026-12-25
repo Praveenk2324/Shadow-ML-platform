@@ -10,7 +10,7 @@ import threading
 import time
 import uuid
 from collections import deque
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -58,7 +58,7 @@ def _ms_to_iso(ms: Any) -> str | None:
     if ms is None:
         return None
     try:
-        return datetime.fromtimestamp(float(ms) / 1000.0, tz=timezone.utc).isoformat()
+        return datetime.fromtimestamp(float(ms) / 1000.0, tz=UTC).isoformat()
     except (TypeError, ValueError, OSError):
         return None
 
@@ -72,7 +72,7 @@ def _file_info(path: Path) -> dict[str, Any]:
         "path": str(path.relative_to(PROJECT_ROOT)).replace("\\", "/"),
         "size_bytes": stat.st_size,
         "size_mb": round(stat.st_size / (1024 * 1024), 2),
-        "modified_at": datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).isoformat(),
+        "modified_at": datetime.fromtimestamp(stat.st_mtime, tz=UTC).isoformat(),
     }
 
 
@@ -143,7 +143,7 @@ class DataCache:
                         "start_row": cursor + lo,
                         "end_row": cursor + hi,
                         "mid_row": cursor + (lo + hi) // 2,
-                        "rows": int(len(chunk)),
+                        "rows": len(chunk),
                         "ctr": round(float(chunk.mean()), 5),
                         "positives": int(chunk.sum()),
                     }
@@ -350,8 +350,8 @@ class DataCache:
             return {
                 "name": col,
                 "type": "categorical",
-                "unique_train": int(len(tr_vc)),
-                "unique_live": int(len(lv_vc)),
+                "unique_train": len(tr_vc),
+                "unique_live": len(lv_vc),
                 "top_k": items,
                 "coverage_pct": _safe_float(tr_vc.head(top_k).sum() / n_tr, 4),
             }
@@ -645,7 +645,7 @@ def list_evidently_reports() -> list[dict[str, Any]]:
             {
                 "filename": f.name,
                 "size_mb": round(stat.st_size / (1024 * 1024), 2),
-                "modified_at": datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).isoformat(),
+                "modified_at": datetime.fromtimestamp(stat.st_mtime, tz=UTC).isoformat(),
                 "url": f"/api/reports/{f.name}",
             }
         )
@@ -774,6 +774,7 @@ class LocalShadowEngine:
                 import mlflow.pytorch
                 import mlflow.xgboost
                 from mlflow.tracking import MlflowClient
+
                 from src.training.preprocessor import CriteoPreprocessor
 
                 params = load_params()
@@ -884,7 +885,7 @@ class LocalShadowEngine:
 
         record = {
             "request_id": str(uuid.uuid4())[:12],
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "source": source,
             "actual_label": label,
             "champion": {
@@ -1003,7 +1004,7 @@ class ActionRunner:
             "action_id": action_id,
             "title": spec["title"],
             "status": "running",
-            "started_at": datetime.now(timezone.utc).isoformat(),
+            "started_at": datetime.now(UTC).isoformat(),
             "ended_at": None,
             "returncode": None,
             "output": "",
@@ -1042,7 +1043,7 @@ class ActionRunner:
                 job["status"] = "failed"
                 job["returncode"] = -1
             finally:
-                job["ended_at"] = datetime.now(timezone.utc).isoformat()
+                job["ended_at"] = datetime.now(UTC).isoformat()
 
         threading.Thread(target=_worker, daemon=True).start()
         return job
@@ -1109,7 +1110,7 @@ def get_overview_payload() -> dict[str, Any]:
     ]
 
     return {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "project": {
             "name": "Shadow ML Platform",
             "dataset": schema.get("dataset", params.get("data", {}).get("dataset_name", "reczoo/Criteo_x1")),

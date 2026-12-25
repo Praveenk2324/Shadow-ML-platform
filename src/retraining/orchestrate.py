@@ -8,7 +8,7 @@ import sys
 import tarfile
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -25,13 +25,13 @@ from sklearn.metrics import log_loss, roc_auc_score
 from xgboost import XGBClassifier
 
 from src.serving.db import fetch_labeled_predictions, fetch_latest_drift_report
-
 from src.training.preprocessor import (
     CAT_FEATURES,
     NUM_FEATURES,
     TARGET_COLUMN,
     CriteoPreprocessor,
 )
+
 
 def build_retraining_datasets(
     baseline_window_rows: int,
@@ -162,7 +162,7 @@ def run_sagemaker_training(
 
     region = retrain_cfg["aws_region"]
     bucket = retrain_cfg["s3_bucket"]
-    run_stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+    run_stamp = datetime.now(UTC).strftime("%Y%m%d-%H%M%S")
     prefix = f"retraining/run-{run_stamp}"
 
     boto_sess = boto3.Session(region_name=region)
@@ -264,7 +264,7 @@ def main() -> None:
         "random-state": cfg["training"]["random_state"],
     }
 
-    job_name = f"local-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
+    job_name = f"local-{datetime.now(UTC).strftime('%Y%m%d-%H%M%S')}"
 
     with tempfile.TemporaryDirectory(prefix="shadow_retrain_") as tmp_str:
         tmp_dir = Path(tmp_str)

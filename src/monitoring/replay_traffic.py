@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import argparse
 import time
 from typing import Any
@@ -8,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from src.training.preprocessor import CAT_FEATURES, NUM_FEATURES, TARGET_COLUMN
+
 
 def row_to_payload(row: pd.Series) -> dict[str, Any]:
     payload: dict[str, Any] = {}

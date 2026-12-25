@@ -14,6 +14,7 @@ from mlflow.tracking import MlflowClient
 
 from src.training.preprocessor import CriteoPreprocessor
 
+
 @dataclass
 class LoadedBundle:
     preprocessor: CriteoPreprocessor

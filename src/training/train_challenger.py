@@ -8,10 +8,10 @@ import mlflow.pytorch
 import numpy as np
 import pandas as pd
 import torch
-import torch.nn as nn
 import yaml
 from mlflow.tracking import MlflowClient
 from sklearn.metrics import log_loss, roc_auc_score
+from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
 from src.training.model import CriteoEmbeddingNet
@@ -21,6 +21,7 @@ from src.training.preprocessor import (
     TARGET_COLUMN,
     CriteoPreprocessor,
 )
+
 
 def benchmark_p95_latency_ms(
         model: nn.Module, x_num: np.ndarray, x_cat: np.ndarray, n_runs: int = 200

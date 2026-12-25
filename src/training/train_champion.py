@@ -8,12 +8,12 @@ import mlflow.xgboost
 import numpy as np
 import pandas as pd
 import yaml
-
 from mlflow.tracking import MlflowClient
 from sklearn.metrics import log_loss, roc_auc_score
 from xgboost import XGBClassifier
 
-from src.training.preprocessor import CriteoPreprocessor, TARGET_COLUMN
+from src.training.preprocessor import TARGET_COLUMN, CriteoPreprocessor
+
 
 def benchmark_p95_latency_ms(model: XGBClassifier, x_val: np.ndarray, n_runs:int = 200) -> float:
     latencies = []

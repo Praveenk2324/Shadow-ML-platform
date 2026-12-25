@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -54,12 +54,12 @@ def prepare_feature_frame(df: pd.DataFrame) -> pd.DataFrame:
 def compute_online_metrics(logs_df: pd.DataFrame) -> dict[str, Any]:
     labeled = logs_df.dropna(subset=["actual_label"]).copy()
     if len(labeled) < 20 or labeled["actual_label"].nunique() < 2:
-        return {"labeled_rows": int(len(labeled)), "status": "insufficient_labels"}
+        return {"labeled_rows": len(labeled), "status": "insufficient_labels"}
 
     y_true = labeled["actual_label"].astype(int).to_numpy()
     champ_p = np.clip(labeled["champion_prob"].to_numpy(dtype=np.float64), 1e-6, 1 - 1e-6)
     metrics: dict[str, Any] = {
-        "labeled_rows": int(len(labeled)),
+        "labeled_rows": len(labeled),
         "live_ctr": round(float(y_true.mean()), 4),
         "champion_auc": round(float(roc_auc_score(y_true, champ_p)), 4),
         "champion_logloss": round(float(log_loss(y_true, champ_p)), 4),
@@ -140,7 +140,7 @@ def main() -> None:
 
     reports_dir = Path("reports")
     reports_dir.mkdir(parents=True, exist_ok=True)
-    ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    ts = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
     html_path = reports_dir / f"drift_report_{ts}.html"
     evidently_report.save_html(str(html_path))
 

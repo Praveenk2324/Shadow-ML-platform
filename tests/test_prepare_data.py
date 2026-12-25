@@ -1,7 +1,13 @@
 import numpy as np
 import pytest
 
-from src.data.prepare_data import ALL_FEATURES, CAT_FEATURES, NUM_FEATURES, TARGET_COLUMN, stream_criteo_subset
+from src.data.prepare_data import (
+    ALL_FEATURES,
+    CAT_FEATURES,
+    NUM_FEATURES,
+    TARGET_COLUMN,
+    stream_criteo_subset,
+)
 
 
 def test_stream_criteo_subset_normalizes_columns_and_types(monkeypatch) -> None:
