@@ -5,7 +5,7 @@ import pandas as pd
 
 from src.monitoring.replay_traffic import apply_synthetic_drift
 from src.monitoring.run_drift_check import compute_online_metrics, compute_psi
-from src.training.preprocess import CAT_FEATURES, NUM_FEATURES
+from src.training.preprocessor import CAT_FEATURES, NUM_FEATURES
 
 
 def test_psi_distinguishes_stable_vs_drifted_distributions() -> None:
